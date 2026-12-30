@@ -7,6 +7,7 @@ import '@fontsource/ibm-plex-sans/500.css';
 import '@fontsource/ibm-plex-sans/600.css';
 import './globals.css';
 import { INTRO, ME } from '@/lib/content';
+import { REFETCH } from '@/lib/refetch';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://divyeshmangla.dev'),
@@ -21,7 +22,10 @@ export const viewport: Viewport = { themeColor: '#0d0e0e' };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: REFETCH }} />
+        {children}
+      </body>
     </html>
   );
 }
