@@ -3,10 +3,12 @@ export type Point = { x: number; y: number; on: boolean };
 export type Frame = {
   /** Current chapter, as a decimal while the camera travels between two stops. */
   ch: number;
-  /** Screen positions of named parts: chips, heat, cpu, l0 to l3 (skill quarters), day (hovered tower). */
+  /** Screen positions of named parts: chips, heat, cpu, l0 to l3 (skill quarters), day (labelled tower). */
   out: Record<string, Point | undefined>;
   /** Index of the hovered day, or -1. */
   hover: number;
+  /** Index of the day that carries the label: the hovered one, else the pinned one, else -1. */
+  day: number;
   explode: number;
   heat: number;
   time: number;
@@ -29,8 +31,14 @@ export type BoardOptions = {
 export type Board = {
   setChapter(chapter: number, jump?: boolean): void;
   setPower(on: boolean): void;
-  highlight(quarter: number): void;
-  pointer(x: number, y: number): void;
+  /** Lights these quarters of the open processor and dims the rest. An empty list lights them all evenly. */
+  highlight(quarters: number[]): void;
+  /** Keeps only these days lit, and labels one of them. Null lights the whole year. */
+  focusDays(days: number[] | null, pin?: number): void;
+  /** The day whose tower stands at this point of the canvas, or -1. */
+  dayAt(x: number, y: number): number;
+  /** Follows the pointer. With `aim` off, towers under it do not react. */
+  pointer(x: number, y: number, aim?: boolean): void;
   leave(): void;
   shock(): void;
   dispose(): void;

@@ -1,58 +1,46 @@
 'use client';
 
-import { useState } from 'react';
-import { ME } from '@/lib/content';
+import { useCallback, useState } from 'react';
 import type { GitHubData } from '@/lib/github';
 import { glideTo } from '@/lib/glide';
+import Contact from './Contact';
+import GitHub from './GitHub';
+import Nav from './Nav';
 import Resume from './Resume';
-import { Contact, GitHub, Hero, Projects, Skills, Work } from './Sections';
+import { Hero, Projects, Work } from './Sections';
+import Skills from './Skills';
 import { useBoard } from './useBoard';
 import s from './Portfolio.module.css';
 
 export default function Portfolio({ github }: { github: GitHubData }) {
   const [resume, setResume] = useState(false);
-  const { refs, ready, highlight, handlers } = useBoard({ days: github.days, active: !resume });
+  const { refs, tower, ready, current, highlight, focusDays, handlers } = useBoard({ days: github.days, active: !resume });
 
-  const showResume = (on: boolean) => {
+  const showResume = useCallback((on: boolean) => {
     setResume(on);
     window.scrollTo(0, 0);
-  };
+  }, []);
   const openResume = () => showResume(true);
 
-  const glide = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  // links to a section of this page glide there
+  const glide = (e: React.MouseEvent) => {
+    const id = (e.target as Element).closest('a')?.getAttribute('href');
+    if (!id?.startsWith('#') || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     if (resume) showResume(false);
-    else glideTo(e.currentTarget.hash.slice(1));
+    else glideTo(id.slice(1));
   };
 
   return (
-    <div className={s.root} {...handlers}>
-      <header className={s.header}>
-        <div className={s.bar}>
-          <a className={s.brand} href="#top" onClick={glide}>
-            {ME.name}
-          </a>
-          <nav className={s.nav} aria-label="Main">
-            {!resume && (
-              <>
-                <a className={s.wide} href="#projects" onClick={glide}>
-                  Projects
-                </a>
-                <a className={s.wide} href="#work" onClick={glide}>
-                  Work
-                </a>
-                <a className={s.wide} href="#contact" onClick={glide}>
-                  Contact
-                </a>
-              </>
-            )}
-            <button type="button" onClick={() => showResume(!resume)}>
-              {resume ? 'Back to the board' : 'Résumé'}
-            </button>
-          </nav>
-        </div>
-      </header>
+    <div
+      className={s.root}
+      {...handlers}
+      onClick={(e) => {
+        glide(e);
+        handlers.onClick(e);
+      }}
+    >
+      <Nav current={current} resume={resume} onResume={() => showResume(!resume)} />
 
       {resume ? (
         <Resume />
@@ -62,11 +50,13 @@ export default function Portfolio({ github }: { github: GitHubData }) {
             <canvas ref={refs.canvas} className={s.canvas} data-ready={ready} aria-hidden="true" />
             <div className={s.veil} />
             <div ref={refs.shades}>
-              <div className={s.shadeLeft} />
+              <div className={s.shadeStart} />
+              <div className={s.shadeSkills} />
               <div className={s.shadeAll} />
               <div className={s.shadeBottom} />
             </div>
-            <div ref={refs.tip} className={s.tip} role="status" />
+            <div className={s.night} />
+            <div ref={refs.tip} className={s.tip} aria-hidden="true" />
           </div>
 
           <main ref={refs.main} className={s.main}>
@@ -74,7 +64,7 @@ export default function Portfolio({ github }: { github: GitHubData }) {
             <Skills onHighlight={highlight} />
             <Projects />
             <Work onResume={openResume} />
-            <GitHub {...github} />
+            <GitHub {...github} onFocus={focusDays} tower={tower} />
             <Contact />
           </main>
         </>

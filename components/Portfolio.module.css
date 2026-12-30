@@ -103,15 +103,22 @@
 .link:hover {
   color: var(--accent);
 }
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 32px;
-}
 .underlined {
   text-decoration: underline;
   text-decoration-color: var(--line-strong);
   text-underline-offset: 6px;
+}
+.link svg {
+  flex: none;
+}
+/* read out by screen readers only */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ---------- header ---------- */
@@ -122,6 +129,8 @@
   height: 0;
 }
 .bar {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -133,22 +142,25 @@
 .bar > * {
   pointer-events: auto;
 }
-.brand,
-.nav a {
+.brand {
   display: flex;
+  flex: none;
   align-items: center;
   min-height: 44px;
-  text-decoration: none;
-}
-.brand {
   font: 700 19px var(--display);
+  text-decoration: none;
   white-space: nowrap;
 }
-.nav {
+.nav,
+.sections {
   display: flex;
   gap: 32px;
 }
+.nav {
+  position: relative;
+}
 .nav button {
+  flex: none;
   min-height: 44px;
   padding: 0;
   border: 0;
@@ -157,6 +169,31 @@
 }
 .nav button:hover {
   color: var(--accent);
+}
+.sections a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.nav .where,
+.scrim {
+  display: none;
+}
+/* one gold line that slides to the section you are in */
+.mark {
+  position: absolute;
+  bottom: 5px;
+  left: 0;
+  width: 100px;
+  height: 2px;
+  background: var(--accent);
+  opacity: 0;
+  transform-origin: 0 0;
+  transition:
+    transform 0.35s cubic-bezier(0.3, 0.7, 0.2, 1),
+    opacity 0.25s;
+  pointer-events: none;
 }
 
 /* ---------- the board, pinned behind everything ---------- */
@@ -171,7 +208,9 @@
 }
 .canvas,
 .veil,
-.shadeLeft,
+.night,
+.shadeStart,
+.shadeSkills,
 .shadeAll,
 .shadeBottom {
   position: absolute;
@@ -187,7 +226,9 @@
   opacity: 1;
 }
 .veil,
-.shadeLeft,
+.night,
+.shadeStart,
+.shadeSkills,
 .shadeAll,
 .shadeBottom {
   pointer-events: none;
@@ -195,61 +236,152 @@
 .veil {
   background: var(--veil);
 }
-.shadeLeft {
-  background: linear-gradient(90deg, var(--fade-2), var(--fade-0) 64%);
+.shadeStart {
+  background:
+    linear-gradient(0deg, var(--fade-2) 65px, var(--fade-0) 150px),
+    linear-gradient(90deg, var(--fade-2), var(--fade-0) max(64%, 760px));
+}
+.shadeSkills {
+  background:
+    linear-gradient(90deg, #090a0a7a calc(var(--gutter) + 600px), var(--fade-0) calc(var(--gutter) + 860px)),
+    linear-gradient(90deg, var(--fade-2), var(--fade-0) 64%);
+  opacity: 0;
 }
 .shadeAll {
   background: var(--bg);
   opacity: 0;
 }
+/* as tall as the words in front of it, not a share of the screen, so the heading stays readable on short screens */
 .shadeBottom {
-  background: linear-gradient(0deg, var(--fade-2) 42%, var(--fade-0) 68%);
+  background: linear-gradient(0deg, var(--fade-2) calc(240px + 12vw), var(--fade-0) calc(440px + 12vw));
   opacity: 0;
+}
+/* the board lights up behind the name when the page opens */
+.night {
+  background: var(--bg);
+  opacity: 0;
+  animation: lift 1.5s 0.1s cubic-bezier(0.4, 0, 0.3, 1) backwards;
 }
 .tip {
   position: absolute;
   top: 0;
   left: 0;
+  padding: 5px 10px;
   border-radius: 5px;
+  background: #fff0c0;
+  color: #2a0d04;
   font-size: 15px;
   font-weight: 600;
   white-space: nowrap;
   opacity: 0;
-}
-.tip {
-  padding: 7px 12px;
-  background: #fff0c0;
-  color: #2a0d04;
   pointer-events: none;
 }
+
 /* ---------- sections: the empty parts let the pointer through to the board ---------- */
 .main {
   position: relative;
   z-index: 1;
   pointer-events: none;
 }
-.main :is(a, button, article) {
+.main :is(a, button, article, [data-quiet]) {
   pointer-events: auto;
 }
 .hero {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 24px;
   min-height: 100vh;
-  padding: max(96px, 23.5vh) var(--gutter) 60px;
+  min-height: 100svh;
+  padding: max(96px, 23.5vh) var(--gutter) 0;
 }
 .root .hero h1 {
-  max-width: 640px;
+  width: min-content;
   font-size: clamp(58px, 9.4vw, 148px);
   line-height: 0.88;
   letter-spacing: -0.035em;
 }
-.hero p {
-  max-width: 25em;
+.lead {
+  margin-top: 32px;
+  font-weight: 500;
+  font-size: clamp(24px, 2.1vw, 32px);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  animation: rise 0.6s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.lead span {
+  display: block;
+}
+.about {
+  max-width: 27em;
+  margin: 14px 0 28px;
   color: var(--soft);
-  font-size: clamp(18px, 1.5vw, 22px);
-  line-height: 1.45;
+  font-size: clamp(17px, 1.25vw, 19px);
+  line-height: 1.5;
+  text-wrap: balance;
+  animation: rise 0.6s 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.foot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0 36px;
+  width: 100%;
+  margin-top: auto;
+  padding: 14px 0 18px;
+}
+.foot::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--line);
+  transform-origin: left;
+  animation: draw 0.9s 0.55s cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+  content: '';
+}
+.foot > * {
+  animation: rise 0.6s 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.foot .link {
+  min-height: 48px;
+}
+.go {
+  font-weight: 600;
+  font-size: 22px;
+}
+.go svg {
+  transition: transform 0.25s;
+}
+.go:is(:hover, :focus-visible) svg {
+  transform: translateY(5px);
+}
+.go path {
+  animation: nudge 0.9s 1.7s ease-in-out 2;
+}
+.elsewhere {
+  display: flex;
+  gap: 0 32px;
+  margin-left: auto;
+}
+@keyframes lift {
+  from {
+    opacity: 0.88;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes nudge {
+  50% {
+    transform: translateY(4px);
+  }
 }
 
 .stop {
@@ -279,177 +411,411 @@
   gap: 0 24px;
 }
 
+/* what he builds, each with the work that proves it */
 .skills {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  max-width: 480px;
+  gap: 30px;
 }
-.root .skills h3 {
-  margin-bottom: 6px;
-  color: var(--quarter);
-  font: 500 18px/1.5 'IBM Plex Sans', system-ui, sans-serif;
+.builds {
+  max-width: 610px;
 }
-.tech {
+.builds article {
+  position: relative;
+  display: grid;
+  grid-template-columns: 206px 1fr;
+  gap: 0 22px;
+  padding: 12px 0 12px 22px;
+}
+.builds article::before {
+  position: absolute;
+  inset: 15px auto 15px 0;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--c);
+  content: '';
+}
+.root .builds h3 {
+  font-size: 22px;
+  line-height: 30px;
+}
+.builds ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 20px;
   padding: 0;
-  color: var(--soft);
   list-style: none;
 }
-.tech li {
+.used {
+  gap: 2px 22px;
+  font-weight: 500;
+  font-size: 19px;
+  line-height: 30px;
+}
+.used li {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
 }
-.tech img {
-  flex: none;
+.proofs {
+  gap: 0 18px;
+  margin-top: 3px;
+  font-size: 16px;
+  line-height: 28px;
 }
-/* these two are drawn in black, so turn them white on the dark board */
-.tech img:is([data-logo='github'], [data-logo='linux']) {
-  filter: brightness(0) invert(1);
+.root .proofs a {
+  display: inline-block;
+  color: var(--soft);
+  text-decoration: underline;
+  text-decoration-color: #ffffff38;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.root .proofs a:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+.also {
+  display: grid;
+  grid-template-columns: 206px 1fr;
+  gap: 0 22px;
+  margin-top: 14px;
+  padding-left: 22px;
+  color: var(--soft);
+  font-size: 16px;
+  line-height: 26px;
+}
+/* point at something, and only what belongs to it stays bright */
+.builds :is(h3, li),
+.builds article::before,
+.also {
+  transition: opacity 0.2s;
+}
+.builds[data-picking='true'] :is([data-on='false'] h3, li[data-on='false'], .also) {
+  opacity: 0.68;
+}
+.builds[data-picking='true'] article[data-on='false']::before {
+  opacity: 0.4;
 }
 
+/* one project leads, two follow */
 .projects {
-  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 56px;
 }
 .projects article {
-  display: grid;
   position: relative;
-  grid-template-columns: 5fr 6fr 90px;
-  align-items: baseline;
-  gap: 12px 40px;
+  display: grid;
+  grid-template: 'name link' minmax(44px, auto) 'text text' auto 'tech tech' 1fr / 1fr auto;
+  align-items: center;
+  gap: 8px 16px;
   padding: 28px 0 28px 24px;
   border-top: 1px solid var(--line);
 }
 .projects article::before {
   position: absolute;
-  inset: 28px auto 28px 0;
+  inset: 32px auto 28px 0;
   width: 4px;
   border-radius: 2px;
-  background: var(--q0);
+  background: var(--c);
+  transform-origin: left;
+  transition: transform 0.2s ease-out;
   content: '';
 }
-.projects article:nth-child(2)::before {
-  background: var(--q1);
-}
-.projects article:nth-child(3)::before {
-  background: var(--q3);
-}
 .root .projects h3 {
-  font-size: clamp(26px, 2.5vw, 38px);
+  grid-area: name;
+  font-size: clamp(26px, 2.2vw, 34px);
+}
+.projects .link {
+  grid-area: link;
 }
 .projects p {
+  grid-area: text;
+  max-width: 28em;
   color: var(--soft);
   font-size: 18px;
+  text-wrap: balance;
 }
-.projects article > div {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-/* a sheet of reading laid over the board */
-.work {
-  display: flex;
-  flex-direction: column;
-  gap: 26px;
-  padding: 110px var(--gutter) 100px;
-  pointer-events: auto;
-}
-.group {
-  display: grid;
-  grid-template-columns: minmax(200px, 1fr) 4fr;
-  gap: 14px 40px;
-  padding-top: 22px;
-  border-top: 1px solid var(--line);
-}
-.root .group h3 {
-  color: var(--accent);
-  font-size: 22px;
-  line-height: 1.3;
-}
-.group > div {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-}
-.group ul {
-  margin-top: 6px;
-  padding-left: 20px;
-  color: var(--soft);
-}
-.job {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 24px;
-}
-.job h4 {
-  margin: 0;
-  font-weight: 600;
-  font-size: 18px;
-}
-.job span {
-  color: var(--mute);
-  font-weight: 400;
-}
-.job > span {
-  flex: none;
-}
-
-.github {
-  justify-content: flex-end;
-  gap: 20px;
-  padding-bottom: 48px;
-}
-/* the room left for the towers starts behind the end of Work, so there is no long empty gap */
-.stop:has(.github) {
-  margin-top: min(0px, 350px + 12vw - 100vh);
-}
-/* one column a week, one row a weekday, month names on top */
-.year {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: clamp(1.5px, 0.3vw, 5px);
-  color: var(--mute);
-  font-size: 14px;
-}
-.year span {
-  grid-row: 1;
-  width: 0;
-}
-.year i {
-  aspect-ratio: 1;
-  border-radius: 15%;
-  background: #ffffff17;
-}
-.year [data-level='1'] {
-  background: #6b200d;
-}
-.year [data-level='2'] {
-  background: #b8360f;
-}
-.year [data-level='3'] {
-  background: #ff6a1a;
-}
-.year [data-level='4'] {
-  background: #ffc163;
-}
-.facts {
+.projects ul {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 16px 40px;
+  grid-area: tech;
+  align-self: start;
+  gap: 6px 20px;
+  margin-top: 4px;
   padding: 0;
   color: var(--soft);
   list-style: none;
 }
+.projects li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+/* the first one has a bigger name, and its best fact in large type */
+.projects article[data-first='true'] {
+  grid-column: 1 / -1;
+  grid-template: 'name proof link' minmax(52px, auto) 'text proof .' auto 'tech proof .' 1fr / calc(50% - 16px) 1fr auto;
+  gap: 12px 56px;
+  padding-block: 36px;
+}
+.projects article[data-first='true']::before {
+  inset-block: 40px 36px;
+}
+.root .projects article[data-first='true'] h3 {
+  font-size: clamp(28px, 3.2vw, 50px);
+}
+.projects article[data-first='true'] p {
+  max-width: 31em;
+  font-size: 20px;
+}
+.projects .proof {
+  display: flex;
+  flex-direction: column;
+  grid-area: proof;
+  align-self: stretch;
+  gap: clamp(8px, 0.9vw, 14px);
+  color: var(--ink);
+}
+.proof strong {
+  margin: -0.02em 0 0 -0.022em;
+  color: var(--c);
+  font: 600 clamp(68px, 8.2vw, 128px) / 0.86 var(--display);
+  letter-spacing: -0.04em;
+}
+/* the whole block opens the code, not only the small link */
+.projects .link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+.projects article:has(.link:is(:hover, :active, :focus-visible))::before {
+  transform: scaleX(2);
+}
+.root .projects article:has(.link:is(:hover, :active, :focus-visible)) h3 {
+  color: var(--c);
+}
+
+/* a sheet of reading laid over the board: role, what he did, when */
+.work {
+  padding: 96px var(--gutter) 56px;
+  pointer-events: auto;
+}
+.work .head {
+  flex-wrap: nowrap;
+  margin-bottom: 20px;
+}
+/* one coloured bar for each group, shared by every role in it */
+.group {
+  position: relative;
+  padding: 20px 0 22px 24px;
+  border-top: 1px solid var(--line);
+}
+.group::before {
+  position: absolute;
+  inset: 24px auto 24px 0;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--c);
+  content: '';
+}
+.group[data-climb='true']::before {
+  background: linear-gradient(var(--c) 30%, color-mix(in srgb, var(--c) 30%, transparent));
+}
+.root .group h3 {
+  margin-bottom: 2px;
+  color: var(--c);
+  font: 500 17px/1.5 'IBM Plex Sans', system-ui, sans-serif;
+}
+.group article {
+  display: grid;
+  grid-template-columns: 5fr 8fr 178px;
+  align-items: baseline;
+  gap: 0 40px;
+}
+.group h4 {
+  margin: 0;
+  font: 600 24px/1.2 var(--display);
+  text-wrap: balance;
+}
+.group p {
+  grid-area: 1 / 2;
+  max-width: 640px;
+  color: var(--mute);
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.group b {
+  display: block;
+  color: var(--ink);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.45;
+}
+.when {
+  grid-area: 1 / 3;
+  color: var(--mute);
+  text-align: right;
+  white-space: nowrap;
+}
+.when[data-now='true'] {
+  color: var(--ink);
+}
+/* the newest entry in a group leads, and the ones before it step down */
+.group article + article {
+  margin-top: 20px;
+}
+.group article + article h4 {
+  color: var(--soft);
+  font-size: 20px;
+}
+/* the same school again: its name is not printed twice */
+.group article[data-again='true'] {
+  margin-top: 2px;
+}
+.group article[data-again='true'] h4 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.github {
+  justify-content: flex-end;
+  gap: 0;
+  padding-bottom: 44px;
+}
+/* the room left for the towers starts behind the end of Work, so there is no long empty gap.
+   On tall screens it stops short, so that Work has left before the towers are on show. */
+.stop:has(.github) {
+  min-height: 150vh;
+  margin-top: max(-25vh - 90px, min(0px, 410px + 12vw - 100vh));
+}
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 24px;
+  margin: 10px 0 14px;
+  color: var(--soft);
+}
+.line strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--mute);
+  font-size: 14px;
+}
+.legend i {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+.legend i:first-of-type {
+  margin-left: 5px;
+}
+.legend i:last-of-type {
+  margin-right: 5px;
+}
+/* one column a week, one row a weekday. The gaps belong to the squares, so there is nowhere to miss. */
+.year {
+  --gap: clamp(1px, 0.17vw, 2.5px);
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0 calc(var(--gap) * -1);
+  color: var(--mute);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.root .year:focus-visible {
+  outline-offset: 6px;
+}
+.year span {
+  grid-row: 1;
+  grid-column-start: calc(var(--w) + 1);
+  width: 0;
+  padding: 0 0 7px var(--gap);
+}
+.year i {
+  grid-row-start: calc(var(--d) + 2);
+  grid-column-start: calc(var(--w) + 1);
+  aspect-ratio: 1;
+  border: var(--gap) solid transparent;
+  border-radius: 28%;
+  background-clip: padding-box;
+}
+.github [data-level] {
+  background-color: #212322;
+}
+.github [data-level='1'] {
+  background-color: #8a2a10;
+}
+.github [data-level='2'] {
+  background-color: #c4400f;
+}
+.github [data-level='3'] {
+  background-color: #ff7a24;
+}
+.github [data-level='4'] {
+  background-color: #ffb84d;
+}
+.github [data-level='5'] {
+  background-color: #fff0c0;
+}
+.year [data-dim='true'] {
+  opacity: 0.3;
+}
+.year [data-day] {
+  outline: 2px solid var(--ink);
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0 28px;
+  margin-top: 26px;
+}
+.facts button {
+  position: relative;
+  display: block;
+  align-self: start;
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--soft);
+  text-align: left;
+}
+.facts button::before {
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  transition: transform 0.2s;
+  content: '';
+}
+.facts [aria-pressed='true']::before {
+  transform: none;
+}
 .facts strong {
   display: block;
   color: var(--ink);
-  font: 600 36px/1.15 var(--display);
+  font: 600 40px/1.1 var(--display);
+}
+.facts button:hover strong,
+.facts [aria-pressed='true'] strong {
+  color: var(--accent);
 }
 
 .contact {
@@ -457,7 +823,6 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
   min-height: 100vh;
   padding: 90px var(--gutter) 60px;
   text-align: center;
@@ -466,19 +831,99 @@
   font-weight: 600;
   font-size: clamp(46px, 5vw, 80px);
 }
-.emails {
+.status {
+  margin-top: 14px;
+  color: var(--soft);
+  font-size: clamp(18px, 1.5vw, 22px);
+  text-wrap: balance;
+}
+.status strong {
+  color: var(--accent);
+  font-weight: 500;
+}
+.mail {
+  position: relative;
+  margin-top: 44px;
+}
+.address {
+  position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 4px;
-  font-size: clamp(20px, 2vw, 28px);
+  min-height: 44px;
+  padding: 6px 0 8px;
+  font: 600 clamp(18px, 3.6vw, 56px) / 1.15 var(--display);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  white-space: nowrap;
 }
-.contact .links {
+.address::before,
+.address::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--line-strong);
+  content: '';
+}
+.address::after {
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.address:is(:hover, :focus-visible)::after,
+[data-done='true'] .address::after {
+  transform: none;
+}
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.copy:hover,
+[data-done='true'] .copy {
+  color: var(--accent);
+}
+.mail .copy {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  margin: -22px 0 0 26px;
+}
+.college {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
+  gap: 0 12px;
+  margin-top: 26px;
+  color: var(--soft);
+  font-size: 18px;
 }
-.contact p {
-  color: var(--mute);
-  font-size: 16px;
+.college a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 6px;
+}
+.college .copy {
+  justify-content: center;
+  width: 44px;
+  margin: 0 -12px;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 32px;
+  margin-top: 14px;
 }
 
 /* ---------- résumé ---------- */
@@ -526,51 +971,406 @@
 }
 
 /* ---------- small screens ---------- */
-@media (max-width: 900px) {
-  .root .wide {
-    display: none;
+@media (max-width: 1200px) {
+  .builds article,
+  .also {
+    grid-template-columns: 190px 1fr;
+    column-gap: 14px;
   }
-  .links {
-    gap: 0 28px;
+  .root .builds h3 {
+    font-size: 20px;
   }
-  .pinned {
-    gap: 22px;
+  .used {
+    column-gap: 16px;
+    font-size: 18px;
   }
-  .projects article {
-    grid-template-columns: 1fr;
-    gap: 6px;
-    padding: 18px 0 18px 18px;
-  }
-  .projects article::before {
-    inset-block: 18px;
-  }
-  .projects p {
-    font-size: 17px;
-  }
-  .facts {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px 20px;
-    font-size: 15px;
-  }
-  .year {
-    font-size: 11px;
-  }
-  .stop:has(.github) {
-    margin-top: min(0px, 530px - 100vh);
-  }
-  .group {
-    grid-template-columns: 1fr;
+  .proofs {
+    column-gap: 14px;
   }
 }
-@media (max-width: 560px) {
-  .job {
+@media (max-width: 900px) {
+  /* start: words on the dark upper half, the processor in the clear below them, dark again at the foot */
+  .shadeStart {
+    background:
+      linear-gradient(0deg, var(--fade-2) 50px, var(--fade-0) 130px),
+      linear-gradient(180deg, #090a0ab8 calc(23.5vh + 265px), var(--fade-0) calc(23.5vh + 345px));
+  }
+  .lead {
+    margin-top: 26px;
+  }
+  .foot {
+    gap: 0 20px;
+    padding: 8px 0 10px;
+  }
+  .go {
+    font-size: 19px;
+  }
+  .foot .paper {
+    display: none;
+  }
+  .elsewhere {
+    gap: 0 4px;
+    margin-right: -12px;
+  }
+  .elsewhere .link {
+    justify-content: center;
+    width: 44px;
+  }
+  .elsewhere span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* skills: the list sits below the processor */
+  .shadeSkills {
+    background: linear-gradient(0deg, #090a0af2 395px, var(--fade-0) 520px);
+  }
+  .skills {
+    justify-content: flex-end;
+    gap: 8px;
+    min-height: 100svh;
+    padding-bottom: 26px;
+  }
+  .builds {
+    max-width: none;
+  }
+  .builds article {
+    display: block;
+    padding: 8px 0 8px 16px;
+  }
+  .builds article::before {
+    inset-block: 11px;
+  }
+  .builds article > div {
+    display: contents;
+  }
+  .root .builds h3 {
+    float: left;
+    margin-right: 10px;
+    line-height: 28px;
+  }
+  .builds .used {
+    justify-content: flex-end;
+    gap: 0 12px;
+    font-size: 17px;
+    line-height: 28px;
+  }
+  .used li {
+    gap: 7px;
+  }
+  .used img {
+    width: 20px;
+    height: 20px;
+  }
+  .proofs {
+    clear: both;
+    margin-top: 0;
+    line-height: 26px;
+  }
+  .also {
+    display: block;
+    margin-top: 6px;
+    padding-left: 16px;
+    font-size: 15px;
+    line-height: 23px;
+  }
+  .also :is(span, div, p) {
+    display: inline;
+  }
+  .also span::after {
+    content: ': ';
+  }
+  .also p:first-child::after {
+    content: ', ';
+  }
+
+  .pinned:not(.skills, .github) {
+    gap: 18px;
+    padding-block: 84px 28px;
+  }
+  .projects {
+    grid-template-columns: 1fr;
+  }
+  .projects article {
+    grid-template-rows: minmax(36px, auto) auto auto;
+    gap: 4px 12px;
+    padding: 16px 0 18px 18px;
+  }
+  .projects article::before,
+  .projects article[data-first='true']::before {
+    inset-block: 20px 18px;
+  }
+  .root .projects h3 {
+    font-size: clamp(22px, 6.7vw, 28px);
+  }
+  .root .projects article[data-first='true'] h3 {
+    font-size: clamp(23px, 7.1vw, 34px);
+  }
+  .projects p,
+  .projects article[data-first='true'] p {
+    font-size: 17px;
+    text-wrap: wrap;
+  }
+  .projects article[data-first='true'] {
+    grid-template: 'name link' minmax(40px, auto) 'proof proof' auto 'text text' auto 'tech tech' auto / 1fr auto;
+    gap: 8px 12px;
+    padding-block: 16px 20px;
+  }
+  .projects .proof {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 6px 12px;
+    line-height: 1.3;
+  }
+  .proof strong {
+    font-size: clamp(42px, 12.9vw, 84px);
+  }
+  .proof span {
+    max-width: 8em;
+    font-size: clamp(15px, 4.2vw, 17px);
+  }
+
+  .work {
+    padding-top: 88px;
+  }
+  .group {
+    padding-left: 20px;
+  }
+  .group article {
+    grid-template-columns: 1fr auto;
+  }
+  .group :is(p, .when) {
+    grid-area: auto;
+  }
+  .group p {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+  }
+  .group [data-again='true'] p {
+    grid-area: 1 / 1;
+  }
+  .group article + article {
+    margin-top: 24px;
+  }
+  .group h4 {
+    font-size: 22px;
+  }
+  .group article + article h4 {
+    font-size: 19px;
+  }
+  .group b {
+    font-size: 17px;
+  }
+
+  .address {
+    font-size: clamp(18px, 6.2vw, 44px);
+  }
+  .mail .copy {
+    position: static;
+    margin: 10px 0 0;
+  }
+  .college {
+    margin-top: 22px;
+  }
+  .college > span {
+    flex-basis: 100%;
+    margin-bottom: -8px;
+  }
+}
+
+/* the navbar folds up: the name of the section you are in opens the list */
+@media (max-width: 720px) {
+  .nav {
+    position: static;
+    gap: 22px;
+  }
+  .mark {
+    display: none;
+  }
+  .nav .where {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .where svg {
+    transition: transform 0.25s;
+  }
+  .where[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+  .sections {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
     flex-direction: column;
+    gap: 0;
+    padding: 76px max(3vw, 16px) 24px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    visibility: hidden;
+    transform: translateY(-100%);
+    transition:
+      transform 0.3s cubic-bezier(0.3, 0.7, 0.2, 1),
+      visibility 0s 0.3s;
+  }
+  .sections a {
+    min-height: 56px;
+    font: 600 32px var(--display);
+    letter-spacing: -0.02em;
+  }
+  .root .sections a[aria-current] {
+    color: var(--accent);
+  }
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    display: block;
+    background: #050606;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.3s,
+      visibility 0s 0.3s;
+  }
+  [data-open='true'] .sections {
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+  [data-open='true'] .scrim {
+    opacity: 0.7;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+}
+
+/* the year folds in two, January to June above July to December, so a square is twice the size */
+@media (max-width: 620px) {
+  .shadeBottom {
+    background: linear-gradient(0deg, var(--fade-2) 400px, var(--fade-0) 570px);
+  }
+  .stop:has(.github) {
+    margin-top: max(-25vh - 90px, min(0px, 580px - 100vh));
+  }
+  .github {
+    padding-bottom: 28px;
+  }
+  .github .head {
+    flex-wrap: nowrap;
+    gap: 0 12px;
+  }
+  .github .link {
+    font-size: 15px;
+  }
+  .line {
+    display: contents;
+  }
+  .line p {
+    margin: 4px 0 14px;
+    font-size: 15px;
+  }
+  .legend {
+    order: 1;
+    align-self: flex-end;
+    margin-top: 9px;
+    font-size: 12px;
+  }
+  .legend i {
+    width: 11px;
+    height: 11px;
+  }
+  .year {
+    font-size: 12px;
+  }
+  .year [data-half='2'] {
+    grid-column-start: calc(var(--w) - var(--fold) + 1);
+  }
+  .year span[data-half='2'] {
+    grid-row: 9;
+    padding-top: 9px;
+  }
+  .year i[data-half='2'] {
+    grid-row-start: calc(var(--d) + 10);
+  }
+  .facts {
+    order: 2;
+    grid-template-columns: max-content repeat(3, auto);
+    gap: 0 14px;
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .facts strong {
+    font-size: 30px;
+  }
+  .facts span {
+    display: none;
+  }
+}
+/* no room beside the role on a phone, so the date sits right under it */
+@media (max-width: 560px) {
+  .group article {
+    grid-template-columns: 1fr;
+  }
+  .when {
+    margin-top: 2px;
+    text-align: left;
+    font-size: 16px;
+  }
+  /* a school year has no text of its own, so the date goes beside it */
+  .group [data-plain='true'] {
+    grid-template-columns: max-content 1fr;
+    gap: 0 14px;
+  }
+  .group [data-plain='true'] h4 {
+    grid-column: 1 / -1;
+  }
+  .group [data-plain='true'] p {
+    grid-area: 2 / 1;
+    margin-top: 2px;
+  }
+  .group [data-plain='true'] .when {
+    grid-area: 2 / 2;
+  }
+}
+@media (max-width: 380px) {
+  .builds .used {
+    column-gap: 9px;
+    font-size: 16px;
+  }
+  .used li {
+    gap: 5px;
+  }
+  .proofs {
+    column-gap: 12px;
+  }
+}
+@media (max-width: 350px) {
+  .brand {
+    font-size: 16px;
+  }
+  .nav {
+    gap: 14px;
+    font-size: 16px;
+  }
+  .github .head {
+    flex-wrap: wrap;
+  }
+  .facts {
+    gap: 0 9px;
+    font-size: 12px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .canvas {
-    transition: none;
+  .root *,
+  .root *::before,
+  .root *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import type { Board, Frame } from '@/lib/board/board';
 import { PROJECTS } from '@/lib/content';
 import type { Day } from '@/lib/github';
-import { contributions, longDate } from '@/lib/stats';
+import { shortDate } from '@/lib/stats';
 
 export type BoardRefs = {
   canvas: RefObject<HTMLCanvasElement | null>;
@@ -13,19 +13,22 @@ export type BoardRefs = {
   main: RefObject<HTMLElement | null>;
 };
 
+/** How the board tells the GitHub section about its towers. */
+export type Tower = { hover: (day: number) => void; click: (day: number) => void };
+
 type Options = { days: Day[]; active: boolean };
 
 /** The camera stop behind each section: start, skills, projects, work, GitHub, contact. */
 const STOPS = [0, 1, 8, 9, 10, 12];
 
-/** How strongly each section darkens the board: [from the left, all over, up from the bottom]. */
+/** How strongly each section darkens the board: [start, skills, all over, up from the bottom]. */
 const SHADES = [
-  [1, 0, 0],
-  [1, 0, 0],
-  [0, 0.45, 0],
-  [0, 0.7, 0],
-  [0, 0, 1],
-  [0, 0.45, 0],
+  [1, 0, 0, 0],
+  [0, 1, 0, 0],
+  [0, 0, 0.6, 0],
+  [0, 0, 0.8, 0],
+  [0, 0, 0, 1],
+  [0, 0, 0.45, 0],
 ];
 
 /** Mounts the 3D board, ties the camera to scrolling, and keeps labels pinned to parts of the board. */
@@ -36,19 +39,24 @@ export function useBoard({ days, active }: Options) {
   const main = useRef<HTMLElement>(null);
 
   const board = useRef<Board | null>(null);
+  const tower = useRef<Tower | null>(null);
+  const focus = useRef<{ days: number[] | null; pin: number }>({ days: null, pin: -1 });
   const [ready, setReady] = useState(false);
+  const [current, setCurrent] = useState(0);
 
   // Every section carries data-ch, the number of its camera stop. Tall sections hold the camera while pinned.
   const measure = useCallback((jump = false) => {
     if (!main.current) return;
-    const middle = window.innerHeight / 2;
+    const view = window.innerHeight;
+    const middle = view / 2;
     let at = 0;
     let previous: { ch: number; end: number } | null = null;
     for (const el of main.current.querySelectorAll<HTMLElement>('[data-ch]')) {
       const r = el.getBoundingClientRect();
       const ch = Number(el.dataset.ch);
       const centre = r.top + r.height / 2;
-      const hold = r.height > window.innerHeight * 1.05 ? ((r.height - window.innerHeight) / 2) * 0.8 : 0;
+      // every section holds the camera for at least a moment, so the board is still while you read
+      const hold = Math.max(((r.height - view) / 2) * 0.8, view * 0.1);
       const start = centre - hold;
       const end = centre + hold;
       if (middle < start) {
@@ -60,6 +68,7 @@ export function useBoard({ days, active }: Options) {
       previous = { ch, end };
     }
     board.current?.setChapter(at, jump);
+    setCurrent(Math.round(at));
   }, []);
 
   useEffect(() => {
@@ -85,15 +94,32 @@ export function useBoard({ days, active }: Options) {
     if (!active) return;
     let cancelled = false;
 
-    const onFrame = ({ ch, out, hover }: Frame) => {
-      const width = window.innerWidth;
+    let hovered = -1;
+    let labelled = -1;
+    let size = { w: 0, h: 0 };
+    const onFrame = ({ ch, out, hover, day }: Frame) => {
+      if (hover !== hovered) {
+        hovered = hover;
+        tower.current?.hover(hover);
+      }
 
-      if (tip.current) {
-        const day = hover >= 0 ? days[hover] : undefined;
-        tip.current.style.opacity = day ? '1' : '0';
-        if (day && out.day) {
-          tip.current.textContent = `${contributions(day.count)}, ${longDate(day.date)}`;
-          tip.current.style.transform = `translate(${Math.min(out.day.x, width - 330)}px, ${Math.max(100, out.day.y - 52)}px)`;
+      const label = tip.current;
+      if (label) {
+        const point = day >= 0 ? out.day : undefined;
+        const width = window.innerWidth;
+        const seen = point && point.on && point.x > 0 && point.x < width;
+        label.style.opacity = seen ? '1' : '0';
+        if (seen) {
+          if (day !== labelled) {
+            labelled = day;
+            label.textContent = `${days[day].count} on ${shortDate(days[day].date)}`;
+            size = { w: label.offsetWidth, h: label.offsetHeight };
+          }
+          // above the tower, or beside it when the header is in the way
+          const above = point.y - size.h - 10;
+          const beside = point.x + size.w + 24 < width ? point.x + 22 : point.x - size.w - 22;
+          const x = above >= 76 ? point.x - size.w / 2 : beside;
+          label.style.transform = `translate(${Math.min(width - size.w - 8, Math.max(8, x))}px, ${above >= 76 ? above : Math.max(76, point.y)}px)`;
         }
       }
 
@@ -122,7 +148,7 @@ export function useBoard({ days, active }: Options) {
           canvas: canvas.current,
           days,
           projects: PROJECTS,
-          mobile: window.innerWidth < 760,
+          mobile: window.innerWidth <= 900,
           reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
           light: false,
           stops: STOPS,
@@ -132,6 +158,7 @@ export function useBoard({ days, active }: Options) {
         console.warn('3D is not available here, showing the still picture instead:', error);
         return;
       }
+      board.current.focusDays(focus.current.days, focus.current.pin);
       measure(true);
       setReady(true);
     })();
@@ -144,24 +171,45 @@ export function useBoard({ days, active }: Options) {
     };
   }, [active, days, measure]);
 
-  const point = (e: { clientX: number; clientY: number }) => {
+  const highlight = useCallback((quarters: number[]) => board.current?.highlight(quarters), []);
+  const focusDays = useCallback((list: number[] | null, pin: number) => {
+    focus.current = { days: list, pin };
+    board.current?.focusDays(list, pin);
+  }, []);
+
+  const spot = (e: { clientX: number; clientY: number }) => {
     const r = canvas.current?.getBoundingClientRect();
-    if (r) board.current?.pointer(e.clientX - r.left, e.clientY - r.top);
+    return r && ([e.clientX - r.left, e.clientY - r.top] as const);
+  };
+  // parts of the page that answer the pointer themselves, so the board behind them should not
+  const over = (e: { target: EventTarget }, parts: string) => !!(e.target as Element).closest(parts);
+  const point = (e: React.PointerEvent) => {
+    const at = spot(e);
+    if (at) board.current?.pointer(...at, !over(e, 'a, button, [data-quiet]'));
   };
 
   return {
     refs: { canvas, shades, tip, main } satisfies BoardRefs,
+    tower,
     ready,
-    highlight: (i: number) => board.current?.highlight(i),
+    /** The section on screen, counted from the start. */
+    current,
+    highlight,
+    focusDays,
     handlers: {
       onPointerMove: (e: React.PointerEvent) => {
         if (e.pointerType !== 'touch') point(e);
       },
       onPointerLeave: () => board.current?.leave(),
       onPointerDown: (e: React.PointerEvent) => {
-        if ((e.target as Element).closest('a, button, input, textarea, label')) return;
+        if (over(e, 'a, button, [data-quiet]')) return;
         point(e);
         setTimeout(() => board.current?.shock(), 90);
+      },
+      onClick: (e: React.MouseEvent) => {
+        const at = !over(e, 'a, button, [data-quiet]') && spot(e);
+        const day = at ? (board.current?.dayAt(...at) ?? -1) : -1;
+        if (day >= 0) tower.current?.click(day);
       },
     },
   };
