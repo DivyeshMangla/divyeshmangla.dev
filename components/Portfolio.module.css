@@ -204,7 +204,19 @@
   margin-bottom: -100vh;
   z-index: 0;
   overflow: hidden;
-  background: url('/board.jpg') center / cover var(--bg);
+  background: var(--bg);
+}
+/* the board's first frame as a picture, until the board itself is there. It is as tall as the stage,
+   and it is placed where the camera of the start section puts the processor. */
+.still {
+  position: absolute;
+  top: 0;
+  left: 53%;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  background: var(--wide) 0 0 / 100% 100%;
+  transform: translateX(-53%);
 }
 .canvas,
 .veil,
@@ -260,7 +272,7 @@
 .night {
   background: var(--bg);
   opacity: 0;
-  animation: lift 1.5s 0.1s cubic-bezier(0.4, 0, 0.3, 1) backwards;
+  animation: lift 0.9s cubic-bezier(0.4, 0, 0.3, 1) backwards;
 }
 .tip {
   position: absolute;
@@ -985,6 +997,12 @@
   }
 }
 @media (max-width: 900px) {
+  .still {
+    left: 50%;
+    background-image: var(--narrow);
+    transform: translateX(-50%);
+  }
+
   /* start: words on the dark upper half, the processor in the clear below them, dark again at the foot */
   .shadeStart {
     background:

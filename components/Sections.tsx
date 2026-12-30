@@ -21,7 +21,7 @@ export const LinkedInLink = () => (
 );
 
 export const Logo = ({ name, size = 20 }: { name: string; size?: number }) =>
-  LOGOS[name] ? <img src={`/logos/${LOGOS[name]}.svg`} alt="" width={size} height={size} /> : null;
+  LOGOS[name] ? <img src={`/logos/${LOGOS[name]}.svg`} alt="" width={size} height={size} loading="lazy" /> : null;
 
 export function Hero({ onResume }: ResumeProps) {
   return (

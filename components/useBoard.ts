@@ -31,6 +31,18 @@ const SHADES = [
   [0, 0, 0.45, 0],
 ];
 
+/** Fetches the 3D code. A dropped connection is common on phones, so it tries again for about a minute. */
+async function load(cancelled: () => boolean) {
+  for (let tries = 0; ; tries++) {
+    try {
+      return await import('@/lib/board/board');
+    } catch (error) {
+      if (cancelled() || tries === 7) throw error;
+      await new Promise((done) => setTimeout(done, Math.min(12000, 500 * 2 ** tries)));
+    }
+  }
+}
+
 /** Mounts the 3D board, ties the camera to scrolling, and keeps labels pinned to parts of the board. */
 export function useBoard({ days, active }: Options) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -134,17 +146,18 @@ export function useBoard({ days, active }: Options) {
     };
 
     (async () => {
-      const [{ mount }] = await Promise.all([
-        import('@/lib/board/board'),
-        // the chip lids are printed with the site's typeface, so wait for it, but not for long
-        Promise.race([
-          Promise.all([document.fonts.load('600 20px "Chakra Petch"', 'DM'), document.fonts.load('700 20px "Chakra Petch"', 'DM')]),
-          new Promise((done) => setTimeout(done, 2500)),
-        ]).catch(() => undefined),
-      ]);
-      if (cancelled || !canvas.current) return;
+      let built: Board;
       try {
-        board.current = mount({
+        const [{ mount }] = await Promise.all([
+          load(() => cancelled),
+          // the chip lids are printed with the site's typeface, so wait for it, but not for long
+          Promise.race([
+            Promise.all([document.fonts.load('600 20px "Chakra Petch"', 'DM'), document.fonts.load('700 20px "Chakra Petch"', 'DM')]),
+            new Promise((done) => setTimeout(done, 2500)),
+          ]).catch(() => undefined),
+        ]);
+        if (cancelled || !canvas.current) return;
+        built = await mount({
           canvas: canvas.current,
           days,
           projects: PROJECTS,
@@ -153,13 +166,18 @@ export function useBoard({ days, active }: Options) {
           light: false,
           stops: STOPS,
           onFrame,
+          cancelled: () => cancelled,
         });
       } catch (error) {
-        console.warn('3D is not available here, showing the still picture instead:', error);
+        if (!cancelled) console.warn('3D is not available here, showing the still picture instead:', error);
         return;
       }
-      board.current.focusDays(focus.current.days, focus.current.pin);
+      if (cancelled) return built.dispose();
+      board.current = built;
+      built.focusDays(focus.current.days, focus.current.pin);
       measure(true);
+      // the still picture stays until the board has really been drawn
+      built.start();
       setReady(true);
     })();
 

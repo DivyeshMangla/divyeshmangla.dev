@@ -26,9 +26,13 @@ export type BoardOptions = {
   /** Camera stops to visit, in scroll order. All thirteen if left out. */
   stops?: number[];
   onFrame?: (frame: Frame) => void;
+  /** Asked between steps while the board is built. Building stops, and `mount` rejects, once it says yes. */
+  cancelled?: () => boolean;
 };
 
 export type Board = {
+  /** Draws the first frame at once, and keeps drawing. */
+  start(): void;
   setChapter(chapter: number, jump?: boolean): void;
   setPower(on: boolean): void;
   /** Lights these quarters of the open processor and dims the rest. An empty list lights them all evenly. */
@@ -44,4 +48,5 @@ export type Board = {
   dispose(): void;
 };
 
-export function mount(options: BoardOptions): Board;
+/** Builds the board in short steps that leave the page responsive. Resolves when it is ready to draw. */
+export function mount(options: BoardOptions): Promise<Board>;

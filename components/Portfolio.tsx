@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useState } from 'react';
+import narrow from '@/lib/board/still-narrow.webp';
+import wide from '@/lib/board/still-wide.webp';
 import type { GitHubData } from '@/lib/github';
 import { glideTo } from '@/lib/glide';
 import Contact from './Contact';
@@ -11,6 +13,22 @@ import { Hero, Projects, Work } from './Sections';
 import Skills from './Skills';
 import { useBoard } from './useBoard';
 import s from './Portfolio.module.css';
+
+/** Shown until the 3D board is ready, and instead of it where 3D is not available. */
+const Still = () => (
+  <picture>
+    <source media="(max-width: 900px)" srcSet={narrow.src} width={narrow.width} height={narrow.height} />
+    <img
+      className={s.still}
+      src={wide.src}
+      width={wide.width}
+      height={wide.height}
+      alt=""
+      fetchPriority="high"
+      style={{ '--wide': `url("${wide.blurDataURL}")`, '--narrow': `url("${narrow.blurDataURL}")` } as React.CSSProperties}
+    />
+  </picture>
+);
 
 export default function Portfolio({ github }: { github: GitHubData }) {
   const [resume, setResume] = useState(false);
@@ -47,6 +65,7 @@ export default function Portfolio({ github }: { github: GitHubData }) {
       ) : (
         <>
           <div className={s.stage}>
+            <Still />
             <canvas ref={refs.canvas} className={s.canvas} data-ready={ready} aria-hidden="true" />
             <div className={s.veil} />
             <div ref={refs.shades}>
