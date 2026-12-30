@@ -833,13 +833,9 @@
 }
 .status {
   margin-top: 14px;
-  color: var(--soft);
-  font-size: clamp(18px, 1.5vw, 22px);
-  text-wrap: balance;
-}
-.status strong {
   color: var(--accent);
   font-weight: 500;
+  font-size: clamp(18px, 1.5vw, 22px);
 }
 .mail {
   position: relative;

@@ -44,9 +44,7 @@ export default function Contact() {
   return (
     <section id="contact" data-ch={5} className={s.contact}>
       <h2>Let’s connect</h2>
-      <p className={s.status}>
-        <strong>{ME.status}.</strong> {ME.place}.
-      </p>
+      <p className={s.status}>{ME.status}</p>
 
       <div className={s.mail} data-done={copied === ME.email} onClick={take(ME.email)}>
         <a className={s.address} href={`mailto:${ME.email}`}>

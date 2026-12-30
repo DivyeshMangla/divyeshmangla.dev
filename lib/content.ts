@@ -5,7 +5,6 @@ export const ME = {
   lead: ['I build Go backends', 'and the apps on top of them.'],
   about: 'Electronics and computer engineering student at Thapar\u00a0Institute. I’ve also made Minecraft mods for clients.',
   status: 'Open to opportunities',
-  place: 'Patiala, India',
   email: 'divyesh.mangla@outlook.com',
   collegeEmail: 'dmangla_be25@thapar.edu',
   linkedin: 'https://www.linkedin.com/in/divyesh-mangla',
