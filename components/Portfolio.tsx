@@ -67,7 +67,6 @@ export default function Portfolio({ github }: { github: GitHubData }) {
           <div className={s.stage}>
             <Still />
             <canvas ref={refs.canvas} className={s.canvas} data-ready={ready} aria-hidden="true" />
-            <div className={s.veil} />
             <div ref={refs.shades}>
               <div className={s.shadeStart} />
               <div className={s.shadeSkills} />

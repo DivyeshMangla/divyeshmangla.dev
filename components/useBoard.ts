@@ -25,10 +25,10 @@ const STOPS = [0, 1, 8, 9, 10, 12];
 const SHADES = [
   [1, 0, 0, 0],
   [0, 1, 0, 0],
-  [0, 0, 0.6, 0],
-  [0, 0, 0.8, 0],
-  [0, 0, 0, 1],
-  [0, 0, 0.45, 0],
+  [0, 0, 0.58, 0],
+  [0, 0, 0.77, 0],
+  [0, 0, 0.3, 1],
+  [0, 0, 0.42, 0],
 ];
 
 /** Fetches the 3D code. A dropped connection is common on phones, so it tries again for about a minute. */

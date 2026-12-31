@@ -6,7 +6,7 @@
   background: var(--bg);
   color: var(--ink);
   font:
-    17px/1.55 'IBM Plex Sans',
+    16px/1.55 'IBM Plex Sans',
     system-ui,
     sans-serif;
   --bg: #0d0e0e;
@@ -20,7 +20,6 @@
   --button-ink: #14140f;
   --fade-0: #090a0a00;
   --fade-2: #090a0aeb;
-  --veil: #05060673;
   --q0: #8fb4ff;
   --q1: #ffb670;
   --q2: #dda0ff;
@@ -53,7 +52,7 @@
 }
 .root h3 {
   font-weight: 600;
-  font-size: 28px;
+  font-size: 25px;
   line-height: 1.1;
   letter-spacing: 0;
 }
@@ -62,7 +61,7 @@
 }
 .muted {
   color: var(--mute);
-  font-size: 15px;
+  font-size: 14px;
 }
 .list {
   padding-left: 20px;
@@ -135,8 +134,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px max(3vw, 16px) 36px;
-  background: linear-gradient(var(--fade-2) 30%, var(--fade-0));
+  padding: 12px max(3vw, 16px) 48px;
+  background: linear-gradient(var(--fade-2) 45%, var(--fade-0));
   pointer-events: none;
 }
 .bar > * {
@@ -147,7 +146,7 @@
   flex: none;
   align-items: center;
   min-height: 44px;
-  font: 700 19px var(--display);
+  font: 700 18px var(--display);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -219,7 +218,6 @@
   transform: translateX(-53%);
 }
 .canvas,
-.veil,
 .night,
 .shadeStart,
 .shadeSkills,
@@ -237,16 +235,12 @@
 .canvas[data-ready='true'] {
   opacity: 1;
 }
-.veil,
 .night,
 .shadeStart,
 .shadeSkills,
 .shadeAll,
 .shadeBottom {
   pointer-events: none;
-}
-.veil {
-  background: var(--veil);
 }
 .shadeStart {
   background:
@@ -265,7 +259,7 @@
 }
 /* as tall as the words in front of it, not a share of the screen, so the heading stays readable on short screens */
 .shadeBottom {
-  background: linear-gradient(0deg, var(--fade-2) calc(240px + 12vw), var(--fade-0) calc(440px + 12vw));
+  background: linear-gradient(0deg, var(--fade-2) 300px, var(--fade-0) 540px);
   opacity: 0;
 }
 /* the board lights up behind the name when the page opens */
@@ -282,7 +276,7 @@
   border-radius: 5px;
   background: #fff0c0;
   color: #2a0d04;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
   opacity: 0;
@@ -291,6 +285,11 @@
 
 /* ---------- sections: the empty parts let the pointer through to the board ---------- */
 .main {
+  /* keeps the words readable where they cross bright parts of the board */
+  text-shadow:
+    0 0 3px #090a0acc,
+    0 0 12px #090a0a,
+    0 0 20px #090a0a;
   position: relative;
   z-index: 1;
   pointer-events: none;
@@ -308,14 +307,14 @@
 }
 .root .hero h1 {
   width: min-content;
-  font-size: clamp(58px, 9.4vw, 148px);
+  font-size: clamp(54px, 8.1vw, 128px);
   line-height: 0.88;
   letter-spacing: -0.035em;
 }
 .lead {
   margin-top: 32px;
   font-weight: 500;
-  font-size: clamp(24px, 2.1vw, 32px);
+  font-size: clamp(22px, 1.8vw, 28px);
   line-height: 1.25;
   letter-spacing: -0.01em;
   animation: rise 0.6s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
@@ -327,7 +326,7 @@
   max-width: 27em;
   margin: 14px 0 28px;
   color: var(--soft);
-  font-size: clamp(17px, 1.25vw, 19px);
+  font-size: clamp(16px, 1.15vw, 17px);
   line-height: 1.5;
   text-wrap: balance;
   animation: rise 0.6s 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
@@ -358,7 +357,7 @@
 }
 .go {
   font-weight: 600;
-  font-size: 22px;
+  font-size: 19px;
 }
 .go svg {
   transition: transform 0.25s;
@@ -412,7 +411,7 @@
 .root .pinned h2,
 .root .work h2 {
   font-weight: 600;
-  font-size: clamp(42px, 4.5vw, 72px);
+  font-size: clamp(38px, 3.9vw, 62px);
   line-height: 1.05;
 }
 .head {
@@ -433,7 +432,7 @@
 .builds article {
   position: relative;
   display: grid;
-  grid-template-columns: 206px 1fr;
+  grid-template-columns: 186px 1fr;
   gap: 0 22px;
   padding: 12px 0 12px 22px;
 }
@@ -446,8 +445,8 @@
   content: '';
 }
 .root .builds h3 {
-  font-size: 22px;
-  line-height: 30px;
+  font-size: 20px;
+  line-height: 28px;
 }
 .builds ul {
   display: flex;
@@ -458,8 +457,8 @@
 .used {
   gap: 2px 22px;
   font-weight: 500;
-  font-size: 19px;
-  line-height: 30px;
+  font-size: 17px;
+  line-height: 28px;
 }
 .used li {
   display: inline-flex;
@@ -469,8 +468,8 @@
 .proofs {
   gap: 0 18px;
   margin-top: 3px;
-  font-size: 16px;
-  line-height: 28px;
+  font-size: 15px;
+  line-height: 26px;
 }
 .root .proofs a {
   display: inline-block;
@@ -486,13 +485,13 @@
 }
 .also {
   display: grid;
-  grid-template-columns: 206px 1fr;
+  grid-template-columns: 186px 1fr;
   gap: 0 22px;
   margin-top: 14px;
   padding-left: 22px;
   color: var(--soft);
-  font-size: 16px;
-  line-height: 26px;
+  font-size: 15px;
+  line-height: 24px;
 }
 /* point at something, and only what belongs to it stays bright */
 .builds :is(h3, li),
@@ -534,7 +533,7 @@
 }
 .root .projects h3 {
   grid-area: name;
-  font-size: clamp(26px, 2.2vw, 34px);
+  font-size: clamp(24px, 1.9vw, 30px);
 }
 .projects .link {
   grid-area: link;
@@ -543,7 +542,7 @@
   grid-area: text;
   max-width: 28em;
   color: var(--soft);
-  font-size: 18px;
+  font-size: 16px;
   text-wrap: balance;
 }
 .projects ul {
@@ -573,11 +572,11 @@
   inset-block: 40px 36px;
 }
 .root .projects article[data-first='true'] h3 {
-  font-size: clamp(28px, 3.2vw, 50px);
+  font-size: clamp(26px, 2.75vw, 43px);
 }
 .projects article[data-first='true'] p {
   max-width: 31em;
-  font-size: 20px;
+  font-size: 18px;
 }
 .projects .proof {
   display: flex;
@@ -590,7 +589,7 @@
 .proof strong {
   margin: -0.02em 0 0 -0.022em;
   color: var(--c);
-  font: 600 clamp(68px, 8.2vw, 128px) / 0.86 var(--display);
+  font: 600 clamp(60px, 7vw, 110px) / 0.86 var(--display);
   letter-spacing: -0.04em;
 }
 /* the whole block opens the code, not only the small link */
@@ -635,7 +634,7 @@
 .root .group h3 {
   margin-bottom: 2px;
   color: var(--c);
-  font: 500 17px/1.5 'IBM Plex Sans', system-ui, sans-serif;
+  font: 500 16px/1.5 'IBM Plex Sans', system-ui, sans-serif;
 }
 .group article {
   display: grid;
@@ -645,14 +644,14 @@
 }
 .group h4 {
   margin: 0;
-  font: 600 24px/1.2 var(--display);
+  font: 600 21px/1.2 var(--display);
   text-wrap: balance;
 }
 .group p {
   grid-area: 1 / 2;
   max-width: 640px;
   color: var(--mute);
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.5;
   text-wrap: pretty;
 }
@@ -660,7 +659,7 @@
   display: block;
   color: var(--ink);
   font-weight: 400;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.45;
 }
 .when {
@@ -678,7 +677,7 @@
 }
 .group article + article h4 {
   color: var(--soft);
-  font-size: 20px;
+  font-size: 18px;
 }
 /* the same school again: its name is not printed twice */
 .group article[data-again='true'] {
@@ -701,133 +700,82 @@
    On tall screens it stops short, so that Work has left before the towers are on show. */
 .stop:has(.github) {
   min-height: 150vh;
-  margin-top: max(-25vh - 90px, min(0px, 410px + 12vw - 100vh));
+  margin-top: max(-25vh - 90px, min(0px, 480px - 100vh));
 }
-.line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 24px;
-  margin: 10px 0 14px;
+.says {
+  margin-top: 10px;
   color: var(--soft);
+  font-size: 18px;
 }
-.line strong {
-  color: var(--ink);
+.says strong {
+  color: var(--accent);
   font-weight: 600;
 }
-.legend {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--mute);
-  font-size: 14px;
-}
-.legend i {
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;
-}
-.legend i:first-of-type {
-  margin-left: 5px;
-}
-.legend i:last-of-type {
-  margin-right: 5px;
-}
-/* one column a week, one row a weekday. The gaps belong to the squares, so there is nowhere to miss. */
-.year {
-  --gap: clamp(1px, 0.17vw, 2.5px);
+/* one bar a week. The gaps belong to the bars, so there is nowhere to miss. */
+.weeks {
+  --gap: clamp(1.2px, 0.31vw, 6px);
+  --tall: clamp(110px, 16.5vh, 170px);
+  position: relative;
   display: grid;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  height: calc(var(--tall) + 68px);
   margin: 0 calc(var(--gap) * -1);
-  color: var(--mute);
-  font-size: 14px;
-  line-height: 1;
+  padding: 38px 0 30px;
   cursor: pointer;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
 }
-.root .year:focus-visible {
-  outline-offset: 6px;
+.root .weeks:focus-visible {
+  outline-offset: 0;
 }
-.year span {
-  grid-row: 1;
-  grid-column-start: calc(var(--w) + 1);
-  width: 0;
-  padding: 0 0 7px var(--gap);
-}
-.year i {
-  grid-row-start: calc(var(--d) + 2);
-  grid-column-start: calc(var(--w) + 1);
-  aspect-ratio: 1;
-  border: var(--gap) solid transparent;
-  border-radius: 28%;
-  background-clip: padding-box;
-}
-.github [data-level] {
-  background-color: #212322;
-}
-.github [data-level='1'] {
-  background-color: #8a2a10;
-}
-.github [data-level='2'] {
-  background-color: #c4400f;
-}
-.github [data-level='3'] {
-  background-color: #ff7a24;
-}
-.github [data-level='4'] {
-  background-color: #ffb84d;
-}
-.github [data-level='5'] {
-  background-color: #fff0c0;
-}
-.year [data-dim='true'] {
-  opacity: 0.3;
-}
-.year [data-day] {
-  outline: 2px solid var(--ink);
-}
-.facts {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0 28px;
-  margin-top: 26px;
-}
-.facts button {
+.weeks i {
   position: relative;
-  display: block;
-  align-self: start;
-  padding: 14px 0 0;
-  border: 0;
-  border-top: 1px solid var(--line);
-  background: none;
-  color: var(--soft);
-  text-align: left;
 }
-.facts button::before {
+.weeks i::before {
   position: absolute;
-  inset: -2px 0 auto;
-  height: 3px;
-  border-radius: 2px;
+  inset: auto var(--gap) 0;
+  height: max(3px, 100% * var(--h));
+  border-radius: 3px;
   background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: 0 0;
-  transition: transform 0.2s;
+  opacity: 0.6;
+  transition: opacity 0.15s;
   content: '';
 }
-.facts [aria-pressed='true']::before {
-  transform: none;
+.weeks[data-picked] i::before {
+  opacity: 0.3;
 }
-.facts strong {
-  display: block;
-  color: var(--ink);
-  font: 600 40px/1.1 var(--display);
+.weeks i[data-none]::before {
+  background: var(--ink);
+  opacity: 0.25;
 }
-.facts button:hover strong,
-.facts [aria-pressed='true'] strong {
-  color: var(--accent);
+.weeks i[data-lit]::before {
+  opacity: 1;
+}
+.weeks b,
+.weeks span {
+  position: absolute;
+  left: calc(100% * var(--w) / var(--n));
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.weeks b {
+  bottom: calc(40px + var(--tall) * var(--h));
+  left: calc(100% * (var(--w) + 0.5) / var(--n));
+  font-weight: 600;
+  font-size: 15px;
+  transform: translateX(-50%);
+}
+/* the longer label stays inside when the busiest week is near an edge */
+.weeks:not([data-picked]) b {
+  left: clamp(62px, 100% * (var(--w) + 0.5) / var(--n), 100% - 62px);
+}
+.weeks span {
+  bottom: 4px;
+  padding-left: var(--gap);
+  color: var(--mute);
+  font-size: 13px;
 }
 
 .contact {
@@ -841,13 +789,13 @@
 }
 .root .contact h2 {
   font-weight: 600;
-  font-size: clamp(46px, 5vw, 80px);
+  font-size: clamp(42px, 4.3vw, 68px);
 }
 .status {
   margin-top: 14px;
   color: var(--accent);
   font-weight: 500;
-  font-size: clamp(18px, 1.5vw, 22px);
+  font-size: clamp(17px, 1.3vw, 19px);
 }
 .mail {
   position: relative;
@@ -859,7 +807,7 @@
   align-items: center;
   min-height: 44px;
   padding: 6px 0 8px;
-  font: 600 clamp(18px, 3.6vw, 56px) / 1.15 var(--display);
+  font: 600 clamp(18px, 3.1vw, 48px) / 1.15 var(--display);
   letter-spacing: -0.02em;
   text-decoration: none;
   white-space: nowrap;
@@ -911,7 +859,7 @@
   gap: 0 12px;
   margin-top: 26px;
   color: var(--soft);
-  font-size: 18px;
+  font-size: 16px;
 }
 .college a {
   display: flex;
@@ -952,7 +900,7 @@
   margin-bottom: 14px;
 }
 .resumeHead h1 {
-  font-size: clamp(42px, 6vw, 76px);
+  font-size: clamp(38px, 5.2vw, 66px);
 }
 .resumeLinks {
   display: flex;
@@ -967,7 +915,7 @@
 .resume h2 {
   margin: 40px 0 10px;
   font-weight: 600;
-  font-size: 28px;
+  font-size: 25px;
   letter-spacing: 0;
 }
 .resume section {
@@ -982,15 +930,15 @@
 @media (max-width: 1200px) {
   .builds article,
   .also {
-    grid-template-columns: 190px 1fr;
+    grid-template-columns: 172px 1fr;
     column-gap: 14px;
   }
   .root .builds h3 {
-    font-size: 20px;
+    font-size: 18px;
   }
   .used {
     column-gap: 16px;
-    font-size: 18px;
+    font-size: 16px;
   }
   .proofs {
     column-gap: 14px;
@@ -1017,7 +965,7 @@
     padding: 8px 0 10px;
   }
   .go {
-    font-size: 19px;
+    font-size: 17px;
   }
   .foot .paper {
     display: none;
@@ -1064,13 +1012,13 @@
   .root .builds h3 {
     float: left;
     margin-right: 10px;
-    line-height: 28px;
+    line-height: 26px;
   }
   .builds .used {
     justify-content: flex-end;
     gap: 0 12px;
-    font-size: 17px;
-    line-height: 28px;
+    font-size: 16px;
+    line-height: 26px;
   }
   .used li {
     gap: 7px;
@@ -1082,14 +1030,14 @@
   .proofs {
     clear: both;
     margin-top: 0;
-    line-height: 26px;
+    line-height: 24px;
   }
   .also {
     display: block;
     margin-top: 6px;
     padding-left: 16px;
-    font-size: 15px;
-    line-height: 23px;
+    font-size: 14px;
+    line-height: 22px;
   }
   .also :is(span, div, p) {
     display: inline;
@@ -1118,14 +1066,14 @@
     inset-block: 20px 18px;
   }
   .root .projects h3 {
-    font-size: clamp(22px, 6.7vw, 28px);
+    font-size: clamp(21px, 6.1vw, 26px);
   }
   .root .projects article[data-first='true'] h3 {
-    font-size: clamp(23px, 7.1vw, 34px);
+    font-size: clamp(22px, 6.5vw, 31px);
   }
   .projects p,
   .projects article[data-first='true'] p {
-    font-size: 17px;
+    font-size: 16px;
     text-wrap: wrap;
   }
   .projects article[data-first='true'] {
@@ -1140,11 +1088,11 @@
     line-height: 1.3;
   }
   .proof strong {
-    font-size: clamp(42px, 12.9vw, 84px);
+    font-size: clamp(38px, 11.6vw, 74px);
   }
   .proof span {
     max-width: 8em;
-    font-size: clamp(15px, 4.2vw, 17px);
+    font-size: clamp(14px, 3.9vw, 16px);
   }
 
   .work {
@@ -1170,17 +1118,17 @@
     margin-top: 24px;
   }
   .group h4 {
-    font-size: 22px;
+    font-size: 20px;
   }
   .group article + article h4 {
-    font-size: 19px;
+    font-size: 17px;
   }
   .group b {
-    font-size: 17px;
+    font-size: 16px;
   }
 
   .address {
-    font-size: clamp(18px, 6.2vw, 44px);
+    font-size: clamp(17px, 5.7vw, 40px);
   }
   .mail .copy {
     position: static;
@@ -1232,7 +1180,7 @@
   }
   .sections a {
     min-height: 56px;
-    font: 600 32px var(--display);
+    font: 600 29px var(--display);
     letter-spacing: -0.02em;
   }
   .root .sections a[aria-current] {
@@ -1262,13 +1210,12 @@
   }
 }
 
-/* the year folds in two, January to June above July to December, so a square is twice the size */
 @media (max-width: 620px) {
   .shadeBottom {
-    background: linear-gradient(0deg, var(--fade-2) 400px, var(--fade-0) 570px);
+    background: linear-gradient(0deg, var(--fade-2) 310px, var(--fade-0) 500px);
   }
   .stop:has(.github) {
-    margin-top: max(-25vh - 90px, min(0px, 580px - 100vh));
+    margin-top: max(-25vh - 90px, min(0px, 440px - 100vh));
   }
   .github {
     padding-bottom: 28px;
@@ -1277,51 +1224,21 @@
     flex-wrap: nowrap;
     gap: 0 12px;
   }
-  .github .link {
-    font-size: 15px;
+  /* always two lines, so the bars stay put while the words change */
+  .says {
+    min-height: 3em;
+    margin-top: 4px;
+    font-size: 16px;
+    line-height: 1.5;
+    text-wrap: balance;
   }
-  .line {
-    display: contents;
+  .says span {
+    display: inline-block;
   }
-  .line p {
-    margin: 4px 0 14px;
-    font-size: 15px;
+  .weeks i::before {
+    border-radius: 2px;
   }
-  .legend {
-    order: 1;
-    align-self: flex-end;
-    margin-top: 9px;
-    font-size: 12px;
-  }
-  .legend i {
-    width: 11px;
-    height: 11px;
-  }
-  .year {
-    font-size: 12px;
-  }
-  .year [data-half='2'] {
-    grid-column-start: calc(var(--w) - var(--fold) + 1);
-  }
-  .year span[data-half='2'] {
-    grid-row: 9;
-    padding-top: 9px;
-  }
-  .year i[data-half='2'] {
-    grid-row-start: calc(var(--d) + 10);
-  }
-  .facts {
-    order: 2;
-    grid-template-columns: max-content repeat(3, auto);
-    gap: 0 14px;
-    margin-top: 14px;
-    font-size: 13px;
-    line-height: 1.35;
-  }
-  .facts strong {
-    font-size: 30px;
-  }
-  .facts span {
+  .weeks span:nth-of-type(even) {
     display: none;
   }
 }
@@ -1333,7 +1250,7 @@
   .when {
     margin-top: 2px;
     text-align: left;
-    font-size: 16px;
+    font-size: 15px;
   }
   /* a school year has no text of its own, so the date goes beside it */
   .group [data-plain='true'] {
@@ -1354,7 +1271,7 @@
 @media (max-width: 380px) {
   .builds .used {
     column-gap: 9px;
-    font-size: 16px;
+    font-size: 15px;
   }
   .used li {
     gap: 5px;
@@ -1370,13 +1287,6 @@
   .nav {
     gap: 14px;
     font-size: 16px;
-  }
-  .github .head {
-    flex-wrap: wrap;
-  }
-  .facts {
-    gap: 0 9px;
-    font-size: 12px;
   }
 }
 

@@ -82,7 +82,7 @@ export default function Skills({ onHighlight }: { onHighlight: (quarters: number
                   <ul className={s.used}>
                     {group.skills.map((skill) => (
                       <li key={skill} data-kind="skill" data-name={skill} data-on={skills.includes(skill)}>
-                        <Logo name={skill} size={24} />
+                        <Logo name={skill} size={21} />
                         {skill}
                         <span className={s.sr}>, used in {usedIn(skill).join(' and ')}</span>
                       </li>

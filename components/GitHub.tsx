@@ -2,14 +2,14 @@
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { ME } from '@/lib/content';
-import type { Day, GitHubData } from '@/lib/github';
-import { byMonth, contributions, level, longDate, monthOf, weekday, yearFacts } from '@/lib/stats';
+import type { GitHubData } from '@/lib/github';
+import { busiestMonth, byWeek, contributions, longDate, monthOf, stretch, total } from '@/lib/stats';
 import { GitHubIcon } from './Icons';
 import type { Tower } from './useBoard';
 import s from './Portfolio.module.css';
 
-/** What is on show: one of the numbers under the grid, or a single day. */
-type Pick = { fact: number } | { day: number };
+/** What is on show: a week from the bars, or a single day from the board. Null is the whole year. */
+type Pick = { week: number } | { day: number } | null;
 
 type Props = GitHubData & {
   /** Lights these days on the board and labels one of them. Null lights the whole year. */
@@ -18,75 +18,36 @@ type Props = GitHubData & {
   tower: React.RefObject<Tower | null>;
 };
 
-type GridProps = { days: Day[]; lit: number[] | null; day: number };
-
-/** One column a week, one row a weekday, month names on top. On phones it folds into two halves. */
-const Grid = memo(function Grid({ days, lit, day }: GridProps) {
-  const first = weekday(days[0].date);
-  const fold = Math.ceil((days.length + first) / 7) >> 1;
-  const half = (week: number) => (week < fold ? 1 : 2);
-  const on = lit && new Set(lit);
-  return (
-    <>
-      {days.map(({ date }, i) => {
-        if (!date.endsWith('-01')) return null;
-        const week = Math.floor((i + first) / 7);
-        return (
-          <span key={date} data-half={half(week)} style={{ '--w': week, '--fold': fold } as React.CSSProperties}>
-            {monthOf(date).slice(0, 3)}
-          </span>
-        );
-      })}
-      {days.map(({ date, count }, i) => {
-        const week = Math.floor((i + first) / 7);
-        return (
-          <i
-            key={date}
-            data-i={i}
-            data-level={level(count)}
-            data-half={half(week)}
-            data-dim={on && i !== day ? !on.has(i) : undefined}
-            data-day={i === day || undefined}
-            style={{ '--w': week, '--d': (i + first) % 7, '--fold': fold } as React.CSSProperties}
-          />
-        );
-      })}
-    </>
-  );
-});
-
-const dayUnder = (e: { clientX: number; clientY: number }) => {
-  const i = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.dataset?.i;
-  return i === undefined ? -1 : Number(i);
-};
-
 export default memo(function GitHub({ days, repositories, onFocus, tower }: Props) {
-  const facts = useMemo(() => yearFacts(days), [days]);
-  const lastActive = useMemo(() => days.findLastIndex((d) => d.count > 0), [days]);
-  const [picked, setPicked] = useState<Pick>({ fact: 0 });
-  const [peek, setPeek] = useState<Pick | null>(null);
-  const [cursor, setCursor] = useState(Math.max(0, lastActive));
+  const weeks = useMemo(() => byWeek(days), [days]);
+  const sums = useMemo(() => weeks.map((week) => total(days, week)), [days, weeks]);
+  const month = useMemo(() => busiestMonth(days), [days]);
+  const most = Math.max(...sums);
+  const best = sums.indexOf(most);
+  const weekOf = (day: number) => weeks.findIndex((week) => week.includes(day));
+
+  const [picked, setPicked] = useState<Pick>(null);
+  const [peek, setPeek] = useState<Pick>(null);
+  const [cursor, setCursor] = useState(best);
   const slideFrom = useRef(0);
 
   // pointing at something previews it, and a click, a tap or an arrow key keeps it
   const pick = (next: Pick) => {
     setPicked(next);
     setPeek(null);
-    if ('day' in next) setCursor(next.day);
+    if (next && 'week' in next) setCursor(next.week);
   };
-  const look = (next: Pick | null) => setPeek(next);
 
   const now = peek ?? picked;
-  const day = 'day' in now ? now.day : -1;
-  const chosen = 'fact' in now ? now.fact : 'fact' in picked ? picked.fact : -1;
-  const lit = facts[chosen]?.days ?? null;
+  const day = now && 'day' in now ? now.day : -1;
+  const week = !now ? -1 : 'week' in now ? now.week : weekOf(now.day);
 
   useEffect(() => {
     if (day >= 0) onFocus([day], day);
-    else onFocus(lit, lit?.length === 1 ? lit[0] : -1);
-  }, [day, lit, onFocus]);
+    else onFocus(week >= 0 ? weeks[week] : null, -1);
+  }, [day, week, weeks, onFocus]);
 
-  // and the other way round: point at a tower, and its square answers
+  // and the other way round: point at a tower, and its week answers
   useEffect(() => {
     let leaving: ReturnType<typeof setTimeout>;
     tower.current = {
@@ -98,7 +59,6 @@ export default memo(function GitHub({ days, repositories, onFocus, tower }: Prop
       click: (i) => {
         setPicked({ day: i });
         setPeek(null);
-        setCursor(i);
       },
     };
     return () => {
@@ -107,22 +67,28 @@ export default memo(function GitHub({ days, repositories, onFocus, tower }: Prop
     };
   }, [tower]);
 
+  const under = (e: React.PointerEvent | React.MouseEvent) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return Math.min(weeks.length - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * weeks.length)));
+  };
+
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') return pick({ fact: 0 });
+    if (e.key === 'Escape') return pick(null);
     const to = {
-      ArrowLeft: cursor - 7,
-      ArrowRight: cursor + 7,
-      ArrowUp: cursor - 1,
-      ArrowDown: cursor + 1,
+      ArrowLeft: cursor - 1,
+      ArrowDown: cursor - 1,
+      ArrowRight: cursor + 1,
+      ArrowUp: cursor + 1,
       Home: 0,
-      End: days.length - 1,
+      End: weeks.length - 1,
     }[e.key];
     if (to === undefined) return;
     e.preventDefault();
-    pick({ day: Math.min(days.length - 1, Math.max(0, to)) });
+    pick({ week: Math.min(weeks.length - 1, Math.max(0, to)) });
   };
 
-  const at = days[day >= 0 ? day : cursor];
+  const tall = week >= 0 ? week : best;
+  const at = week >= 0 ? week : cursor;
   return (
     <section id="github" data-ch={4} className={s.stop}>
       <div className={`${s.pinned} ${s.github}`}>
@@ -130,40 +96,42 @@ export default memo(function GitHub({ days, repositories, onFocus, tower }: Prop
           <h2>GitHub</h2>
           <a className={s.link} href={`${ME.github}?tab=repositories`}>
             <GitHubIcon />
-            {repositories} public repositories
+            {repositories} repositories
           </a>
         </div>
-
-        <div className={s.line}>
-          <p role="status">
-            {day >= 0 ? (
-              <>
-                <strong>{contributions(days[day].count)}</strong> on {longDate(days[day].date)}
-              </>
-            ) : (
-              facts[chosen]?.says
-            )}
-          </p>
-          <div className={s.legend} aria-hidden="true">
-            0
-            {[0, 1, 2, 3, 4, 5].map((shade) => (
-              <i key={shade} data-level={shade} />
-            ))}
-            25+ a day
-          </div>
-        </div>
+        <p className={s.says} role="status">
+          {day >= 0 ? (
+            <>
+              <strong>{contributions(days[day].count)}</strong> on {longDate(days[day].date)}
+            </>
+          ) : week >= 0 ? (
+            <>
+              <strong>{contributions(sums[week])}</strong> from {stretch(days, weeks[week])}
+            </>
+          ) : (
+            <>
+              <strong>{contributions(sums.reduce((a, b) => a + b, 0))}</strong> in the past year
+              {month.count > 0 && (
+                <>
+                  , <span>{month.count.toLocaleString('en-US')} of them in {month.name}</span>
+                </>
+              )}
+            </>
+          )}
+        </p>
 
         <div
-          className={s.year}
+          className={s.weeks}
           data-quiet
+          data-picked={week >= 0 || undefined}
+          style={{ '--n': weeks.length } as React.CSSProperties}
           tabIndex={0}
           role="slider"
-          aria-label="Contributions by day. Arrow keys move by a day or a week."
-          aria-describedby="by-month"
+          aria-label="Contributions by week"
           aria-valuemin={0}
-          aria-valuemax={days.length - 1}
-          aria-valuenow={day >= 0 ? day : cursor}
-          aria-valuetext={`${contributions(at.count)}, ${longDate(at.date)}`}
+          aria-valuemax={weeks.length - 1}
+          aria-valuenow={at}
+          aria-valuetext={`${contributions(sums[at])}, ${stretch(days, weeks[at])}`}
           onPointerDown={(e) => {
             slideFrom.current = e.clientX;
           }}
@@ -171,46 +139,44 @@ export default memo(function GitHub({ days, repositories, onFocus, tower }: Prop
             const touch = e.pointerType === 'touch';
             // a finger that has barely moved may still be scrolling the page
             if (touch && Math.abs(e.clientX - slideFrom.current) < 8) return;
-            const i = dayUnder(e);
-            if (i < 0 || i === day) return;
+            const i = under(e);
+            if (i === week && day < 0) return;
             if (touch) {
               slideFrom.current = -99;
-              pick({ day: i });
-            } else look({ day: i });
+              pick({ week: i });
+            } else setPeek({ week: i });
           }}
-          onPointerLeave={() => look(null)}
+          onPointerLeave={() => setPeek(null)}
           onClick={(e) => {
-            const i = dayUnder(e);
-            if (i >= 0) pick({ day: i });
+            const i = under(e);
+            pick(picked && 'week' in picked && picked.week === i ? null : { week: i });
           }}
-          onFocus={(e) => e.currentTarget.matches(':focus-visible') && pick({ day: cursor })}
+          onFocus={(e) => e.currentTarget.matches(':focus-visible') && pick({ week: cursor })}
           onKeyDown={onKeyDown}
         >
-          <Grid days={days} lit={lit} day={day} />
-        </div>
-        <p id="by-month" className={s.sr}>
-          By month:{' '}
-          {byMonth(days)
-            .map((month) => `${month.name}, ${month.days.reduce((n, i) => n + days[i].count, 0)}`)
-            .join('; ')}
-          .
-        </p>
-
-        <div className={s.facts} data-quiet>
-          {facts.map((fact, i) => (
-            <button
-              key={fact.label}
-              type="button"
-              aria-pressed={i === chosen}
-              onPointerEnter={(e) => e.pointerType !== 'touch' && look({ fact: i })}
-              onPointerLeave={() => look(null)}
-              onClick={() => pick({ fact: i })}
-            >
-              <strong>{fact.value.toLocaleString('en-US')}</strong>
-              {fact.label}
-              <span>{fact.more}</span>
-            </button>
+          {most > 0 && (
+            <b style={{ '--w': tall, '--h': sums[tall] / most } as React.CSSProperties}>
+              {week >= 0 ? sums[tall] : `${most} in one week`}
+            </b>
+          )}
+          {sums.map((sum, i) => (
+            <i
+              key={days[weeks[i][0]].date}
+              data-none={!sum || undefined}
+              data-lit={i === tall || undefined}
+              style={{ '--h': most ? sum / most : 0 } as React.CSSProperties}
+            />
           ))}
+          {weeks.map((list, w) => {
+            const first = list.find((i) => days[i].date.endsWith('-01'));
+            return (
+              first !== undefined && (
+                <span key={days[first].date} style={{ '--w': w } as React.CSSProperties}>
+                  {monthOf(days[first].date).slice(0, 3)}
+                </span>
+              )
+            );
+          })}
         </div>
       </div>
     </section>
